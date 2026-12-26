@@ -1,0 +1,158 @@
+{
+  "totalChecks": 24,
+  "passed": [
+    {
+      "testName": "Auth: Invalid Credentials Rejection",
+      "details": "Returned 401 Unauthorized"
+    },
+    {
+      "testName": "Auth: Empty Credentials Validation",
+      "details": "Returned 400 Bad Request"
+    },
+    {
+      "testName": "Auth: Admin Console Authentication",
+      "details": "JWT generated with role: 'admin'"
+    },
+    {
+      "testName": "Admin: Query Tenant Fleet",
+      "details": "Retrieved 2 registered client(s)"
+    },
+    {
+      "testName": "Admin: Provision New Tenant",
+      "details": "Created tenant 'qatest_1787246568552' with isolated SQLite DB"
+    },
+    {
+      "testName": "Auth: Tenant Login Handshake",
+      "details": "JWT created with role 'client' for 'qatest_1787246568552'"
+    },
+    {
+      "testName": "Admin: Tenant Verification",
+      "details": "Found created tenant with ID #9"
+    },
+    {
+      "testName": "Admin: Suspend Tenant Account",
+      "details": "Successfully set is_blocked=1 for tenant #9"
+    },
+    {
+      "testName": "Security: Blocked Tenant Access Rejection",
+      "details": "Suspended client received 403 Forbidden"
+    },
+    {
+      "testName": "Admin: Restore Tenant Account",
+      "details": "Successfully set is_blocked=0 for tenant #9"
+    },
+    {
+      "testName": "Security: Admin RBAC Enforcement",
+      "details": "Client token blocked from admin endpoints with 403"
+    },
+    {
+      "testName": "Config: Fetch Tenant Config",
+      "details": "Voice: 'en_paul_neutral', Has Key 1: true"
+    },
+    {
+      "testName": "Config: Update Settings & Multi-Slot Keys",
+      "details": "Saved all prompt, social, and image aesthetic instructions"
+    },
+    {
+      "testName": "Config: Database Persistence Verification",
+      "details": "All 8 configuration fields persisted cleanly to SQLite"
+    },
+    {
+      "testName": "WhatsApp: Socket Status Query",
+      "details": "State: 'disconnected', Has QR: false"
+    },
+    {
+      "testName": "Cron: Create Recurring Task",
+      "details": "Created Job #1 (Cron: 0 9 * * *) with status 201 Created"
+    },
+    {
+      "testName": "Cron: Create One-Time Task",
+      "details": "Created One-Time Job #2 with status 201 Created"
+    },
+    {
+      "testName": "Cron: List Scheduled Tasks",
+      "details": "Retrieved 2 task(s)"
+    },
+    {
+      "testName": "Cron: Recurring Task Metadata",
+      "details": "Cron: '0 9 * * *', Next Run: 'Fri, Aug 21, 09:00 AM'"
+    },
+    {
+      "testName": "Cron: One-Time Task Metadata",
+      "details": "Schedule Type: 'once', Next Run: 'Thu, Aug 20, 10:32 PM'"
+    },
+    {
+      "testName": "Cron: Run Now Trigger Endpoint",
+      "details": "Triggered Job #1 on demand"
+    },
+    {
+      "testName": "Cron: Delete Task Endpoint",
+      "details": "Successfully deleted Job #1"
+    },
+    {
+      "testName": "Chat Simulator: Message Inference",
+      "details": "AI response received (98 chars)"
+    },
+    {
+      "testName": "Cleanup: Delete Test Tenant",
+      "details": "Tenant #9 deleted cleanly"
+    }
+  ],
+  "failed": [],
+  "observations": [
+    {
+      "category": "Tenant Registry",
+      "note": "Active accounts: qa_client_test (ID: 7), hamza (ID: 2)"
+    }
+  ],
+  "uiComponentsAudited": [
+    {
+      "componentName": "AdminDashboard.jsx",
+      "checks": [
+        "Stats Counters (Tenants, Active, Messages, Multi-Key Failover)",
+        "Tenant Creation Modal with Multi-Slot API inputs",
+        "Suspend / Block Toggle Action",
+        "Change Password Modal & Logout"
+      ]
+    },
+    {
+      "componentName": "ClientDashboard.jsx",
+      "checks": [
+        "Tab Switcher (WhatsApp, AI Instructions, Cron Jobs, Social Automation, Chat Simulator)",
+        "Real-time Polling Socket Status Bar (LIVE / DISCONNECTED)",
+        "Toast Notification System for saves and errors",
+        "Multi-Slot Credentials State Management"
+      ]
+    },
+    {
+      "componentName": "SocialMediaAutomation.jsx",
+      "checks": [
+        "Zernio API Key Slot & Validation Pill",
+        "Designated WhatsApp Number for Social Commands",
+        "Automation Posting Strategy Textbox",
+        "AI Image Generation Style Guidelines Box with 5 Quick Style Preset Buttons",
+        "Save All API Key Slots Button",
+        "Automation Engine Status & Instant Auto-Post Trigger"
+      ]
+    },
+    {
+      "componentName": "CronJobsManager.jsx",
+      "checks": [
+        "Metrics Overview (Active Tasks, Recurring, One-Shot, Runner Daemon)",
+        "Filter Tabs (All, Recurring, One-Time, Reminders, Social Posts)",
+        "One-Time Completed Task formatting without next-run calculation",
+        "Schedule New Job Modal (Natural Language & Custom Parameters)",
+        "Run Now on-demand execution trigger & Delete Job"
+      ]
+    },
+    {
+      "componentName": "LiveSimulator.jsx",
+      "checks": [
+        "WhatsApp-style conversation container & bubbles",
+        "Quick Prompt Suggestions carousel",
+        "Latency counter (ms)",
+        "Reset Chat history button"
+      ]
+    }
+  ]
+}

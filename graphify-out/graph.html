@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp AI Agent (Baileys Bot & Mistral LLM Automated Assistant) — Architecture Knowledge Graph</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #00f2fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 64px;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+      font-size: 20px;
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(0, 242, 254, 0.1);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px 8px 36px;
+      color: #fff;
+      font-size: 13px;
+      width: 220px;
+      transition: all 0.2s;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      background: rgba(0, 242, 254, 0.05);
+      width: 280px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill:hover, .pill.active {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    #graph-container {
+      width: 100vw;
+      height: 100vh;
+    }
+    .link {
+      stroke: rgba(255, 255, 255, 0.15);
+      stroke-width: 1.5px;
+      transition: stroke 0.2s;
+    }
+    .link.active {
+      stroke: var(--cyan);
+      stroke-width: 2.5px;
+    }
+    .node circle {
+      stroke-width: 2.5px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .node:hover circle, .node.active circle {
+      stroke: #fff !important;
+      filter: drop-shadow(0 0 12px var(--cyan));
+      r: 22;
+    }
+    .node text {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      fill: #cbd5e1;
+      pointer-events: none;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+    #side-panel {
+      position: absolute;
+      top: 84px; right: 24px;
+      width: 380px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 40;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .panel-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .panel-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .panel-path {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      word-break: break-all;
+    }
+    .panel-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .conn-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .conn-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .conn-item:hover {
+      background: rgba(0, 242, 254, 0.08);
+      border-color: rgba(0, 242, 254, 0.3);
+    }
+    .bottom-hud {
+      position: absolute;
+      bottom: 24px; left: 24px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      z-index: 40;
+    }
+    .bottom-hud span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>whatsapp agent <span>Graphify View</span></h1>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="search-input" placeholder="Search components, endpoints...">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-group="all">All (7)</button><button class="pill" data-group="baileys_engine">Baileys WhatsApp Socket</button><button class="pill" data-group="ai_brain">Mistral AI Conversation Engine</button><button class="pill" data-group="cron_scheduler">Cron Scheduler & Jobs</button><button class="pill" data-group="api_server">Express REST Server</button><button class="pill" data-group="db_persistence">SQLite Message Ledger</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="graph-container"></div>
+
+  <div id="side-panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title" id="p-title">Select a Node</h2>
+        <span class="panel-badge" id="p-badge" style="display:none;"></span>
+      </div>
+    </div>
+    <div>
+      <div class="panel-section-title">Location / Path</div>
+      <div class="panel-path" id="p-path">Click any node in the architecture graph to inspect its role and connections.</div>
+    </div>
+    <div>
+      <div class="panel-section-title">Role & Description</div>
+      <p class="panel-desc" id="p-desc">Autonomous AI-powered WhatsApp business messaging agent and automated broadcast bot powered by @whiskeysockets/baileys, Mistral AI (@mistralai/mistralai), SQLite persistence, scheduled message cron engine (cron-parser), and an Express REST API.</p>
+    </div>
+    <div>
+      <div class="panel-section-title">Connected Components</div>
+      <ul class="conn-list" id="p-conns">
+        <li style="color: var(--text-muted); font-size: 12px;">No component selected.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottom-hud">
+    <span><span class="hud-dot" style="background: #00f2fe"></span> Baileys WhatsApp Socket (1)</span><span><span class="hud-dot" style="background: #10b981"></span> Mistral AI Conversation Engine (2)</span><span><span class="hud-dot" style="background: #c084fc"></span> Cron Scheduler & Jobs (1)</span><span><span class="hud-dot" style="background: #fbbf24"></span> Express REST Server (1)</span><span><span class="hud-dot" style="background: #fb7185"></span> SQLite Message Ledger (2)</span>
+  </div>
+
+  <script>
+    const data = {
+  "project": "whatsapp agent",
+  "version": "1.0.0",
+  "architecture": "Event-Driven WhatsApp Messaging Hub with Baileys Socket, Mistral AI, SQLite & Cron Engine",
+  "description": "Autonomous AI-powered WhatsApp business messaging agent and automated broadcast bot powered by @whiskeysockets/baileys, Mistral AI (@mistralai/mistralai), SQLite persistence, scheduled message cron engine (cron-parser), and an Express REST API.",
+  "generated_at": "2026-09-24T18:29:42Z",
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "name": "whatsapp agent"
+  },
+  "stats": {
+    "total_nodes": 7,
+    "total_edges": 9,
+    "subsystems": 5
+  },
+  "groups": {
+    "baileys_engine": {
+      "name": "Baileys WhatsApp Socket",
+      "description": "Multi-device WhatsApp protocol handler, QR generation, and message events."
+    },
+    "ai_brain": {
+      "name": "Mistral AI Conversation Engine",
+      "description": "Prompt templates, conversational memory, and fact-checking audit."
+    },
+    "cron_scheduler": {
+      "name": "Cron Scheduler & Jobs",
+      "description": "Scheduled reminders, broadcast queues, and automated follow-ups."
+    },
+    "api_server": {
+      "name": "Express REST Server",
+      "description": "REST API endpoints for monitoring chats, manual triggers, and health checks."
+    },
+    "db_persistence": {
+      "name": "SQLite Message Ledger",
+      "description": "Relational storage for chats, incoming messages, and outbound queue status."
+    }
+  },
+  "nodes": [
+    {
+      "id": "agent_entry",
+      "label": "index.js",
+      "type": "entrypoint",
+      "file_type": "code",
+      "group": "api_server",
+      "path": "index.js",
+      "description": "Application bootstrapper, Express API server, and Baileys socket lifecycle coordinator.",
+      "source_file": "index.js",
+      "norm_label": "index.js",
+      "community": 347
+    },
+    {
+      "id": "baileys_socket",
+      "label": "Baileys Socket",
+      "type": "network_client",
+      "file_type": "code",
+      "group": "baileys_engine",
+      "path": "@whiskeysockets/baileys",
+      "description": "WebSocket connection to WhatsApp multi-device infrastructure handling end-to-end encryption.",
+      "source_file": "@whiskeysockets/baileys",
+      "norm_label": "baileys socket",
+      "community": 159
+    },
+    {
+      "id": "mistral_client",
+      "label": "mistralClient.js",
+      "type": "ai_agent",
+      "file_type": "code",
+      "group": "ai_brain",
+      "path": "mistralClient.js",
+      "description": "Mistral AI integration crafting intelligent contextual responses to customer inquiries.",
+      "source_file": "mistralClient.js",
+      "norm_label": "mistralclient.js",
+      "community": 187
+    },
+    {
+      "id": "facts_auditor",
+      "label": "check_facts.js",
+      "type": "auditor",
+      "file_type": "code",
+      "group": "ai_brain",
+      "path": "check_facts.js",
+      "description": "Verifies AI response accuracy against internal business rules before transmission.",
+      "source_file": "check_facts.js",
+      "norm_label": "check_facts.js",
+      "community": 187
+    },
+    {
+      "id": "cron_engine",
+      "label": "cronEngine.js",
+      "type": "task_scheduler",
+      "file_type": "code",
+      "group": "cron_scheduler",
+      "path": "cronEngine.js",
+      "description": "Cron engine executing scheduled message broadcasts and reminders.",
+      "source_file": "cronEngine.js",
+      "norm_label": "cronengine.js",
+      "community": 482
+    },
+    {
+      "id": "sqlite_db",
+      "label": "database.sqlite",
+      "type": "database",
+      "file_type": "data",
+      "group": "db_persistence",
+      "path": "database.sqlite",
+      "description": "SQLite database tracking contacts, conversation logs, and job schedules.",
+      "source_file": "database.sqlite",
+      "norm_label": "database.sqlite",
+      "community": 216
+    },
+    {
+      "id": "db_module",
+      "label": "db.js",
+      "type": "data_access",
+      "file_type": "code",
+      "group": "db_persistence",
+      "path": "db.js",
+      "description": "Database helper providing connection pools and prepared query methods.",
+      "source_file": "db.js",
+      "norm_label": "db.js",
+      "community": 216
+    }
+  ],
+  "edges": [
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "initializes",
+      "label": "makeWASocket()",
+      "protocol": "Internal Call",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "baileys_socket",
+      "target": "agent_entry",
+      "type": "emits_message",
+      "label": "messages.upsert",
+      "protocol": "Event Emitter",
+      "kind": "emits_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "mistral_client",
+      "type": "generates_reply",
+      "label": "chatCompletion(prompt)",
+      "protocol": "Mistral REST API",
+      "kind": "generates_reply",
+      "weight": 1.0
+    },
+    {
+      "source": "mistral_client",
+      "target": "facts_auditor",
+      "type": "validates",
+      "label": "verifyFacts(reply)",
+      "protocol": "Internal Call",
+      "kind": "validates",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "sends_message",
+      "label": "sendMessage(jid, text)",
+      "protocol": "Baileys API",
+      "kind": "sends_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "cron_engine",
+      "type": "boots_scheduler",
+      "label": "startScheduler()",
+      "protocol": "Internal Call",
+      "kind": "boots_scheduler",
+      "weight": 1.0
+    },
+    {
+      "source": "cron_engine",
+      "target": "baileys_socket",
+      "type": "dispatches_scheduled",
+      "label": "executeJob()",
+      "protocol": "Baileys API",
+      "kind": "dispatches_scheduled",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "db_module",
+      "type": "logs_chat",
+      "label": "saveMessage()",
+      "protocol": "SQL Query",
+      "kind": "logs_chat",
+      "weight": 1.0
+    },
+    {
+      "source": "db_module",
+      "target": "sqlite_db",
+      "type": "persists",
+      "label": "INSERT INTO messages",
+      "protocol": "SQLite Driver",
+      "kind": "persists",
+      "weight": 1.0
+    }
+  ],
+  "links": [
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "initializes",
+      "label": "makeWASocket()",
+      "protocol": "Internal Call",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "baileys_socket",
+      "target": "agent_entry",
+      "type": "emits_message",
+      "label": "messages.upsert",
+      "protocol": "Event Emitter",
+      "kind": "emits_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "mistral_client",
+      "type": "generates_reply",
+      "label": "chatCompletion(prompt)",
+      "protocol": "Mistral REST API",
+      "kind": "generates_reply",
+      "weight": 1.0
+    },
+    {
+      "source": "mistral_client",
+      "target": "facts_auditor",
+      "type": "validates",
+      "label": "verifyFacts(reply)",
+      "protocol": "Internal Call",
+      "kind": "validates",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "sends_message",
+      "label": "sendMessage(jid, text)",
+      "protocol": "Baileys API",
+      "kind": "sends_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "cron_engine",
+      "type": "boots_scheduler",
+      "label": "startScheduler()",
+      "protocol": "Internal Call",
+      "kind": "boots_scheduler",
+      "weight": 1.0
+    },
+    {
+      "source": "cron_engine",
+      "target": "baileys_socket",
+      "type": "dispatches_scheduled",
+      "label": "executeJob()",
+      "protocol": "Baileys API",
+      "kind": "dispatches_scheduled",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "db_module",
+      "type": "logs_chat",
+      "label": "saveMessage()",
+      "protocol": "SQL Query",
+      "kind": "logs_chat",
+      "weight": 1.0
+    },
+    {
+      "source": "db_module",
+      "target": "sqlite_db",
+      "type": "persists",
+      "label": "INSERT INTO messages",
+      "protocol": "SQLite Driver",
+      "kind": "persists",
+      "weight": 1.0
+    }
+  ],
+  "data_flows": [
+    {
+      "name": "Automated WhatsApp Inbound Customer Service",
+      "steps": [
+        "1. Customer sends message to WhatsApp business number",
+        "2. Baileys socket decrypts payload and fires messages.upsert event",
+        "3. Message recorded in database.sqlite with sender JID and timestamp",
+        "4. Mistral AI generates relevant customer support reply",
+        "5. Facts auditor verifies reply compliance against business knowledge base",
+        "6. Baileys dispatches automated response back to customer phone"
+      ]
+    }
+  ]
+};
+    const groupColors = {"baileys_engine": "#00f2fe", "ai_brain": "#10b981", "cron_scheduler": "#c084fc", "api_server": "#fbbf24", "db_persistence": "#fb7185"};
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const svg = d3.select("#graph-container")
+      .append("svg")
+      .attr("width", width)
+      .attr("height", height);
+
+    const g = svg.append("g");
+
+    const zoom = d3.zoom()
+      .scaleExtent([0.3, 3])
+      .on("zoom", (event) => g.attr("transform", event.transform));
+    svg.call(zoom);
+
+    svg.append("defs").selectAll("marker")
+      .data(["end"])
+      .enter().append("marker")
+      .attr("id", String)
+      .attr("viewBox", "0 -5 10 10")
+      .attr("refX", 22)
+      .attr("refY", 0)
+      .attr("markerWidth", 6)
+      .attr("markerHeight", 6)
+      .attr("orient", "auto")
+      .append("path")
+      .attr("d", "M0,-5L10,0L0,5")
+      .attr("fill", "rgba(255,255,255,0.2)");
+
+    const simulation = d3.forceSimulation(data.nodes)
+      .force("link", d3.forceLink(data.edges).id(d => d.id).distance(140))
+      .force("charge", d3.forceManyBody().strength(-400))
+      .force("center", d3.forceCenter(width / 2 - 80, height / 2 + 20))
+      .force("collide", d3.forceCollide().radius(35));
+
+    const link = g.append("g")
+      .selectAll(".link")
+      .data(data.edges)
+      .enter().append("line")
+      .attr("class", "link")
+      .attr("marker-end", "url(#end)");
+
+    const node = g.append("g")
+      .selectAll(".node")
+      .data(data.nodes)
+      .enter().append("g")
+      .attr("class", "node")
+      .call(d3.drag()
+        .on("start", dragstarted)
+        .on("drag", dragged)
+        .on("end", dragended));
+
+    node.append("circle")
+      .attr("r", d => d.type === "entrypoint" ? 18 : 13)
+      .attr("fill", d => groupColors[d.group] || "#00f2fe")
+      .attr("stroke", "#07090e")
+      .attr("stroke-width", 2.5);
+
+    node.append("text")
+      .attr("dy", -16)
+      .attr("text-anchor", "middle")
+      .text(d => d.label);
+
+    node.on("click", (event, d) => {
+      selectNode(d);
+      event.stopPropagation();
+    });
+
+    svg.on("click", () => deselectAll());
+
+    function selectNode(d) {
+      node.classed("active", n => n.id === d.id);
+      link.classed("active", l => l.source.id === d.id || l.target.id === d.id);
+
+      document.getElementById("p-title").textContent = d.label;
+      const badge = document.getElementById("p-badge");
+      badge.style.display = "inline-block";
+      badge.textContent = d.type || d.group;
+      badge.style.background = (groupColors[d.group] || "#00f2fe") + "22";
+      badge.style.color = groupColors[d.group] || "#00f2fe";
+
+      document.getElementById("p-path").textContent = d.path || d.source_file || d.id;
+      document.getElementById("p-desc").textContent = d.description || "Component in " + d.group;
+
+      const conns = data.edges.filter(l => l.source.id === d.id || l.target.id === d.id);
+      const connList = document.getElementById("p-conns");
+      connList.innerHTML = "";
+      
+      if (conns.length === 0) {
+        connList.innerHTML = '<li style="color: var(--text-muted); font-size: 12px;">No direct connections.</li>';
+      } else {
+        conns.forEach(l => {
+          const isSource = l.source.id === d.id;
+          const other = isSource ? l.target : l.source;
+          const li = document.createElement("li");
+          li.className = "conn-item";
+          li.innerHTML = `
+            <span>${isSource ? "➜ " : "⬅ "} <strong>${other.label}</strong></span>
+            <span style="color: var(--text-muted); font-size: 10px; font-family: monospace;">${l.label || l.type || ""}</span>
+          `;
+          li.onclick = (e) => {
+            e.stopPropagation();
+            selectNode(other);
+          };
+          connList.appendChild(li);
+        });
+      }
+    }
+
+    function deselectAll() {
+      node.classed("active", false);
+      link.classed("active", false);
+      document.getElementById("p-title").textContent = "Select a Node";
+      document.getElementById("p-badge").style.display = "none";
+      document.getElementById("p-path").textContent = "Click any node in the architecture graph to inspect its role and connections.";
+      document.getElementById("p-desc").textContent = "Autonomous AI-powered WhatsApp business messaging agent and automated broadcast bot powered by @whiskeysockets/baileys, Mistral AI (@mistralai/mistralai), SQLite persistence, scheduled message cron engine (cron-parser), and an Express REST API.";
+      document.getElementById("p-conns").innerHTML = '<li style="color: var(--text-muted); font-size: 12px;">No component selected.</li>';
+    }
+
+    simulation.on("tick", () => {
+      link
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y);
+
+      node.attr("transform", d => `translate(${d.x},${d.y})`);
+    });
+
+    function dragstarted(event, d) {
+      if (!event.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x;
+      d.fy = d.y;
+    }
+
+    function dragged(event, d) {
+      d.fx = event.x;
+      d.fy = event.y;
+    }
+
+    function dragended(event, d) {
+      if (!event.active) simulation.alphaTarget(0);
+      d.fx = null;
+      d.fy = null;
+    }
+
+    document.querySelectorAll(".pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const group = btn.getAttribute("data-group");
+        if (group === "all") {
+          node.style("opacity", 1);
+          link.style("opacity", 1);
+        } else {
+          node.style("opacity", d => d.group === group ? 1 : 0.15);
+          link.style("opacity", l => (l.source.group === group && l.target.group === group) ? 1 : 0.05);
+        }
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      if (!query) {
+        node.style("opacity", 1);
+        link.style("opacity", 1);
+        return;
+      }
+      node.style("opacity", d => {
+        const match = d.label.toLowerCase().includes(query) || (d.path && d.path.toLowerCase().includes(query)) || (d.description && d.description.toLowerCase().includes(query));
+        return match ? 1 : 0.15;
+      });
+      link.style("opacity", 0.08);
+    });
+  </script>
+</body>
+</html>

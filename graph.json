@@ -1,0 +1,304 @@
+{
+  "project": "whatsapp agent",
+  "version": "1.0.0",
+  "architecture": "Event-Driven WhatsApp Messaging Hub with Baileys Socket, Mistral AI, SQLite & Cron Engine",
+  "description": "Autonomous AI-powered WhatsApp business messaging agent and automated broadcast bot powered by @whiskeysockets/baileys, Mistral AI (@mistralai/mistralai), SQLite persistence, scheduled message cron engine (cron-parser), and an Express REST API.",
+  "generated_at": "2026-09-24T18:29:42Z",
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "name": "whatsapp agent"
+  },
+  "stats": {
+    "total_nodes": 7,
+    "total_edges": 9,
+    "subsystems": 5
+  },
+  "groups": {
+    "baileys_engine": {
+      "name": "Baileys WhatsApp Socket",
+      "description": "Multi-device WhatsApp protocol handler, QR generation, and message events."
+    },
+    "ai_brain": {
+      "name": "Mistral AI Conversation Engine",
+      "description": "Prompt templates, conversational memory, and fact-checking audit."
+    },
+    "cron_scheduler": {
+      "name": "Cron Scheduler & Jobs",
+      "description": "Scheduled reminders, broadcast queues, and automated follow-ups."
+    },
+    "api_server": {
+      "name": "Express REST Server",
+      "description": "REST API endpoints for monitoring chats, manual triggers, and health checks."
+    },
+    "db_persistence": {
+      "name": "SQLite Message Ledger",
+      "description": "Relational storage for chats, incoming messages, and outbound queue status."
+    }
+  },
+  "nodes": [
+    {
+      "id": "agent_entry",
+      "label": "index.js",
+      "type": "entrypoint",
+      "file_type": "code",
+      "group": "api_server",
+      "path": "index.js",
+      "description": "Application bootstrapper, Express API server, and Baileys socket lifecycle coordinator.",
+      "source_file": "index.js",
+      "norm_label": "index.js",
+      "community": 347
+    },
+    {
+      "id": "baileys_socket",
+      "label": "Baileys Socket",
+      "type": "network_client",
+      "file_type": "code",
+      "group": "baileys_engine",
+      "path": "@whiskeysockets/baileys",
+      "description": "WebSocket connection to WhatsApp multi-device infrastructure handling end-to-end encryption.",
+      "source_file": "@whiskeysockets/baileys",
+      "norm_label": "baileys socket",
+      "community": 159
+    },
+    {
+      "id": "mistral_client",
+      "label": "mistralClient.js",
+      "type": "ai_agent",
+      "file_type": "code",
+      "group": "ai_brain",
+      "path": "mistralClient.js",
+      "description": "Mistral AI integration crafting intelligent contextual responses to customer inquiries.",
+      "source_file": "mistralClient.js",
+      "norm_label": "mistralclient.js",
+      "community": 187
+    },
+    {
+      "id": "facts_auditor",
+      "label": "check_facts.js",
+      "type": "auditor",
+      "file_type": "code",
+      "group": "ai_brain",
+      "path": "check_facts.js",
+      "description": "Verifies AI response accuracy against internal business rules before transmission.",
+      "source_file": "check_facts.js",
+      "norm_label": "check_facts.js",
+      "community": 187
+    },
+    {
+      "id": "cron_engine",
+      "label": "cronEngine.js",
+      "type": "task_scheduler",
+      "file_type": "code",
+      "group": "cron_scheduler",
+      "path": "cronEngine.js",
+      "description": "Cron engine executing scheduled message broadcasts and reminders.",
+      "source_file": "cronEngine.js",
+      "norm_label": "cronengine.js",
+      "community": 482
+    },
+    {
+      "id": "sqlite_db",
+      "label": "database.sqlite",
+      "type": "database",
+      "file_type": "data",
+      "group": "db_persistence",
+      "path": "database.sqlite",
+      "description": "SQLite database tracking contacts, conversation logs, and job schedules.",
+      "source_file": "database.sqlite",
+      "norm_label": "database.sqlite",
+      "community": 216
+    },
+    {
+      "id": "db_module",
+      "label": "db.js",
+      "type": "data_access",
+      "file_type": "code",
+      "group": "db_persistence",
+      "path": "db.js",
+      "description": "Database helper providing connection pools and prepared query methods.",
+      "source_file": "db.js",
+      "norm_label": "db.js",
+      "community": 216
+    }
+  ],
+  "edges": [
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "initializes",
+      "label": "makeWASocket()",
+      "protocol": "Internal Call",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "baileys_socket",
+      "target": "agent_entry",
+      "type": "emits_message",
+      "label": "messages.upsert",
+      "protocol": "Event Emitter",
+      "kind": "emits_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "mistral_client",
+      "type": "generates_reply",
+      "label": "chatCompletion(prompt)",
+      "protocol": "Mistral REST API",
+      "kind": "generates_reply",
+      "weight": 1.0
+    },
+    {
+      "source": "mistral_client",
+      "target": "facts_auditor",
+      "type": "validates",
+      "label": "verifyFacts(reply)",
+      "protocol": "Internal Call",
+      "kind": "validates",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "sends_message",
+      "label": "sendMessage(jid, text)",
+      "protocol": "Baileys API",
+      "kind": "sends_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "cron_engine",
+      "type": "boots_scheduler",
+      "label": "startScheduler()",
+      "protocol": "Internal Call",
+      "kind": "boots_scheduler",
+      "weight": 1.0
+    },
+    {
+      "source": "cron_engine",
+      "target": "baileys_socket",
+      "type": "dispatches_scheduled",
+      "label": "executeJob()",
+      "protocol": "Baileys API",
+      "kind": "dispatches_scheduled",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "db_module",
+      "type": "logs_chat",
+      "label": "saveMessage()",
+      "protocol": "SQL Query",
+      "kind": "logs_chat",
+      "weight": 1.0
+    },
+    {
+      "source": "db_module",
+      "target": "sqlite_db",
+      "type": "persists",
+      "label": "INSERT INTO messages",
+      "protocol": "SQLite Driver",
+      "kind": "persists",
+      "weight": 1.0
+    }
+  ],
+  "links": [
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "initializes",
+      "label": "makeWASocket()",
+      "protocol": "Internal Call",
+      "kind": "initializes",
+      "weight": 1.0
+    },
+    {
+      "source": "baileys_socket",
+      "target": "agent_entry",
+      "type": "emits_message",
+      "label": "messages.upsert",
+      "protocol": "Event Emitter",
+      "kind": "emits_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "mistral_client",
+      "type": "generates_reply",
+      "label": "chatCompletion(prompt)",
+      "protocol": "Mistral REST API",
+      "kind": "generates_reply",
+      "weight": 1.0
+    },
+    {
+      "source": "mistral_client",
+      "target": "facts_auditor",
+      "type": "validates",
+      "label": "verifyFacts(reply)",
+      "protocol": "Internal Call",
+      "kind": "validates",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "baileys_socket",
+      "type": "sends_message",
+      "label": "sendMessage(jid, text)",
+      "protocol": "Baileys API",
+      "kind": "sends_message",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "cron_engine",
+      "type": "boots_scheduler",
+      "label": "startScheduler()",
+      "protocol": "Internal Call",
+      "kind": "boots_scheduler",
+      "weight": 1.0
+    },
+    {
+      "source": "cron_engine",
+      "target": "baileys_socket",
+      "type": "dispatches_scheduled",
+      "label": "executeJob()",
+      "protocol": "Baileys API",
+      "kind": "dispatches_scheduled",
+      "weight": 1.0
+    },
+    {
+      "source": "agent_entry",
+      "target": "db_module",
+      "type": "logs_chat",
+      "label": "saveMessage()",
+      "protocol": "SQL Query",
+      "kind": "logs_chat",
+      "weight": 1.0
+    },
+    {
+      "source": "db_module",
+      "target": "sqlite_db",
+      "type": "persists",
+      "label": "INSERT INTO messages",
+      "protocol": "SQLite Driver",
+      "kind": "persists",
+      "weight": 1.0
+    }
+  ],
+  "data_flows": [
+    {
+      "name": "Automated WhatsApp Inbound Customer Service",
+      "steps": [
+        "1. Customer sends message to WhatsApp business number",
+        "2. Baileys socket decrypts payload and fires messages.upsert event",
+        "3. Message recorded in database.sqlite with sender JID and timestamp",
+        "4. Mistral AI generates relevant customer support reply",
+        "5. Facts auditor verifies reply compliance against business knowledge base",
+        "6. Baileys dispatches automated response back to customer phone"
+      ]
+    }
+  ]
+}
